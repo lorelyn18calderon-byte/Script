@@ -1,0 +1,78 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local spinning = false
+local speed = 10
+local connection
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SpinGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(250, 180)
+frame.Position = UDim2.new(0.5, -125, 0.5, -90)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.Text = "SPIN GUI"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+title.Parent = frame
+
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(0.8, 0, 0, 35)
+toggle.Position = UDim2.new(0.1, 0, 0, 50)
+toggle.Text = "SPIN: OFF"
+toggle.Parent = frame
+
+local speedButton = Instance.new("TextButton")
+speedButton.Size = UDim2.new(0.8, 0, 0, 30)
+speedButton.Position = UDim2.new(0.1, 0, 0, 95)
+speedButton.Text = "Speed: 10"
+speedButton.Parent = frame
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(30, 30)
+close.Position = UDim2.new(1, -30, 0, 0)
+close.Text = "X"
+close.Parent = frame
+
+toggle.MouseButton1Click:Connect(function()
+    spinning = not spinning
+    toggle.Text = spinning and "SPIN: ON" or "SPIN: OFF"
+
+    if connection then
+        connection:Disconnect()
+        connection = nil
+    end
+
+    if spinning then
+        connection = RunService.RenderStepped:Connect(function(dt)
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+
+            if root then
+                root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(speed) * dt, 0)
+            end
+        end)
+    end
+end)
+
+speedButton.MouseButton1Click:Connect(function()
+    speed = speed + 10
+    if speed > 100 then speed = 10 end
+    speedButton.Text = "Speed: " .. speed
+end)
+
+close.MouseButton1Click:Connect(function()
+    spinning = false
+    if connection then connection:Disconnect() end
+    gui:Destroy()
+end)
